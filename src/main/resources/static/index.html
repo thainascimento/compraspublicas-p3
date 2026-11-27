@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Compras Públicas | P3</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>Compras Públicas</h1>
+        <p>Sistema de Gestão e Análise de Compras Públicas</p>
+    </header>
+
+    <nav>
+        <button onclick="mostrarTela('dashboard')">
+            Dashboard
+        </button>
+
+        <button onclick="mostrarTela('compras')">
+            Compras
+        </button>
+
+        <button onclick="mostrarTela('importacao')">
+            Importação
+        </button>
+    </nav>
+
+    <main>
+
+        <div id="mensagem" role="status"></div>
+
+        <!-- DASHBOARD -->
+
+        <section id="dashboard" class="tela">
+
+            <h2>Dashboard</h2>
+
+            <div class="indicadores">
+
+                <article class="card">
+                    <h3>Total de compras</h3>
+                    <strong id="totalCompras">--</strong>
+                </article>
+
+                <article class="card">
+                    <h3>Valor homologado</h3>
+                    <strong id="totalValor">--</strong>
+                </article>
+
+                <article class="card">
+                    <h3>Modalidades</h3>
+                    <strong id="totalModalidades">--</strong>
+                </article>
+
+            </div>
+
+            <article class="card">
+                <h3>Valor homologado por órgão</h3>
+                <canvas id="graficoOrgaos"></canvas>
+            </article>
+
+            <article class="card">
+                <h3>Quantidade por modalidade</h3>
+                <canvas id="graficoModalidades"></canvas>
+            </article>
+
+            <article class="card">
+                <h3>Evolução mensal</h3>
+                <canvas id="graficoMensal"></canvas>
+            </article>
+
+        </section>
+
+        <!-- COMPRAS -->
+
+        <section id="compras" class="tela" hidden>
+
+            <div class="titulo-secao">
+                <h2>Gerenciamento de compras</h2>
+                <button onclick="novaCompra()">
+                    + Nova compra
+                </button>
+            </div>
+
+            <form id="formFiltros" class="card">
+
+                <h3>Filtros de pesquisa</h3>
+
+                <div class="filtros">
+
+                    <label>
+                        Órgão público
+                        <input name="orgaoPublico" type="text">
+                    </label>
+
+                    <label>
+                        Modalidade
+                        <select name="modalidade" id="filtroModalidade">
+                            <option value="">Todas</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Data inicial
+                        <input name="dataInicio" type="date">
+                    </label>
+
+                    <label>
+                        Data final
+                        <input name="dataFim" type="date">
+                    </label>
+
+                    <label>
+                        Valor mínimo
+                        <input name="valorMin" type="number"
+                               min="0" step="0.01">
+                    </label>
+
+                    <label>
+                        Valor máximo
+                        <input name="valorMax" type="number"
+                               min="0" step="0.01">
+                    </label>
+
+                    <label>
+                        Fornecedor
+                        <input name="fornecedor" type="text">
+                    </label>
+
+                </div>
+
+                <button type="submit">Pesquisar</button>
+
+                <button type="button" onclick="limparFiltros()">
+                    Limpar filtros
+                </button>
+
+            </form>
+
+            <p id="resultadoPesquisa"></p>
+
+            <div class="tabela-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Número PNCP</th>
+                            <th>Órgão público</th>
+                            <th>Modalidade</th>
+                            <th>Data</th>
+                            <th>Valor homologado</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="corpoTabela"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="paginacao">
+
+                <button onclick="mudarPagina(-1)">
+                    Anterior
+                </button>
+
+                <span id="numeroPagina"></span>
+
+                <button onclick="mudarPagina(1)">
+                    Próxima
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- IMPORTAÇÃO -->
+
+        <section id="importacao" class="tela" hidden>
+
+            <h2>Importação de arquivos CSV</h2>
+
+            <form id="formImportacao" class="card">
+
+                <label>
+                    Tipo de arquivo
+
+                    <select id="tipoImportacao">
+                        <option value="compras">
+                            Compras
+                        </option>
+
+                        <option value="resultados">
+                            Resultados de itens
+                        </option>
+                    </select>
+
+                </label>
+
+                <label>
+                    Selecione o arquivo CSV original
+
+                    <input type="file"
+                           id="arquivo"
+                           accept=".csv"
+                           required>
+                </label>
+
+                <button type="submit">
+                    Importar arquivo
+                </button>
+
+            </form>
+
+            <pre id="resultadoImportacao"></pre>
+
+        </section>
+
+    </main>
+
+    <!-- FORMULÁRIO DE CADASTRO E EDIÇÃO -->
+
+    <dialog id="modalCompra">
+
+        <form id="formCompra">
+
+            <h2 id="tituloModal">Nova compra</h2>
+
+            <input name="id" type="hidden">
+
+            <div class="filtros">
+
+                <label>
+                    Número PNCP
+                    <input name="numeroControlePncp"
+                           maxlength="80" required>
+                </label>
+
+                <label>
+                    Órgão público
+                    <input name="orgaoPublico"
+                           maxlength="500" required>
+                </label>
+
+                <label>
+                    CNPJ
+                    <input name="cnpjOrgao" maxlength="20">
+                </label>
+
+                <label>
+                    Modalidade
+                    <input name="modalidade"
+                           maxlength="150" required>
+                </label>
+
+                <label>
+                    Data de publicação
+                    <input name="dataPublicacao"
+                           type="datetime-local"
+                           step="1" required>
+                </label>
+
+                <label>
+                    Valor estimado
+                    <input name="valorEstimado"
+                           type="number" min="0" step="any">
+                </label>
+
+                <label>
+                    Valor homologado
+                    <input name="valorHomologado"
+                           type="number" min="0" step="any">
+                </label>
+
+                <label>
+                    UF
+                    <input name="uf" maxlength="2">
+                </label>
+
+                <label>
+                    Município
+                    <input name="municipio" maxlength="200">
+                </label>
+
+                <label>
+                    Situação
+                    <input name="situacao" maxlength="150">
+                </label>
+
+                <label>
+                    <input name="excluida" type="checkbox">
+                    Marcada como excluída
+                </label>
+
+            </div>
+
+            <label>
+                Objeto da compra
+                <textarea name="objetoCompra" rows="4"></textarea>
+            </label>
+
+            <button type="submit">Salvar</button>
+
+            <button type="button" onclick="fecharModal()">
+                Cancelar
+            </button>
+
+        </form>
+
+    </dialog>
+
+    <!-- FORNECEDORES -->
+
+    <dialog id="modalFornecedores">
+
+        <h2>Fornecedores da compra</h2>
+
+        <div id="listaFornecedores"></div>
+
+        <button onclick="document.getElementById('modalFornecedores').close()">
+            Fechar
+        </button>
+
+    </dialog>
+
+    <footer>
+        FATEC — Programação Avançada Orientada a Objetos | P3
+    </footer>
+
+</body>
+</html>
