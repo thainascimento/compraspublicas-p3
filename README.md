@@ -1,7 +1,7 @@
 ﻿# Sistema de Gestão e Análise de Compras Públicas
 
 Projeto individual desenvolvido para a avaliação P3 da disciplina de
-Programação Avançada Orientada a Objetos da FATEC Zona Leste.
+Programação Avançada Orientada a Objetos da FATEC Ipiranga.
 
 Aluna: Thainá Santos do Nascimento
 
